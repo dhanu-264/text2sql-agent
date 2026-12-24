@@ -1,0 +1,99 @@
+name: text2sql-agent
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: t2s-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-analytics}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      MIGRATION_ADMIN_PASSWORD: ${MIGRATION_ADMIN_PASSWORD:?set MIGRATION_ADMIN_PASSWORD in .env}
+      READONLY_AGENT_PASSWORD: ${READONLY_AGENT_PASSWORD:?set READONLY_AGENT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP check (-h 127.0.0.1): the temporary init-time server only listens on a unix
+      # socket, so this stays unhealthy until init scripts have finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: t2s-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    container_name: t2s-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://redis:6379/0
+      # interpolated from your shell or .env, so `LLM_PROVIDER=simulated docker compose up` (make demo) works
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      SIM_LATENCY_MS: ${SIM_LATENCY_MS:-350}
+    volumes:
+      - ./backend/reports:/app/reports:ro   # benchmark report written by `make eval`, served by GET /api/benchmark
+    ports:
+      - "127.0.0.1:8000:8000"   # dev convenience (curl, /metrics, /docs); removed by docker-compose.prod.yml
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  # Dashboard (static files) + reverse proxy to the API. The only service meant to face users.
+  web:
+    build: ./frontend
+    container_name: t2s-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+
+  # One-shot tooling container (seed / ingest / verify / tests / eval). Not started by `docker compose up`.
+  seeder:
+    build:
+      context: ./backend
+      target: dev
+    profiles: ["tools"]
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+
+volumes:
+  pgdata:

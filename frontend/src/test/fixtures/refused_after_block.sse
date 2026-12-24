@@ -1,0 +1,38 @@
+: stream-open
+
+event: cache_check
+data: {"step":"cache_check","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: cache_check
+data: {"step":"cache_check","status":"completed","attempt":null,"elapsed_ms":0.97,"data":{"hit":false,"enabled":true,"best_score":0.0815,"closest_question":"How many new users signed up each month, and what is the month-over-month percentage change, rounded to 1 decimal?"}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"completed","attempt":null,"elapsed_ms":1.98,"data":{"tables":[{"name":"events","score":0.07621646381714742,"reason":"semantic"},{"name":"plans","score":0.06356490390719172,"reason":"semantic"},{"name":"organizations","score":0.057469307776607415,"reason":"semantic"},{"name":"users","score":null,"reason":"fk_expansion"}],"examples":[{"question":"List the active plans with their monthly price per seat in dollars.","score":0.18577114472045375,"difficulty":"easy"},{"question":"Which marketing channels have the highest total spend?","score":0.140610775911166,"difficulty":"easy"},{"question":"Which product categories sold the most units in completed orders?","score":0.1254448630048295,"difficulty":"medium"}],"embedding_model":"local:hash-v1","timings_ms":{"embed":0.14,"search":1.78,"total":1.92}}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":1,"elapsed_ms":59.43,"data":{"sql":"SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'","refusal":null,"model":"simulated-model","input_tokens":1067,"output_tokens":25}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"failed","attempt":1,"elapsed_ms":0.6,"data":{"allowed":false,"error":"SQL blocked by guardrail: [forbidden_table] schema-qualified table 'information_schema.columns' is not accessible; use only: events, invoices, marketing_campaigns, order_items, orders, organizations, payments, plans, products, subscriptions, support_tickets, users","violations":[{"code":"forbidden_table","message":"schema-qualified table 'information_schema.columns' is not accessible; use only: events, invoices, marketing_campaigns, order_items, orders, organizations, payments, plans, products, subscriptions, support_tickets, users"}]}}
+
+event: retry
+data: {"step":"retry","status":"completed","attempt":2,"elapsed_ms":null,"data":{"retry":1,"max_retries":3,"stage":"guardrail","error":"SQL blocked by guardrail: [forbidden_table] schema-qualified table 'information_schema.columns' is not accessible; use only: events, invoices, marketing_campaigns, order_items, orders, organizations, payments, plans, products, subscriptions, support_tickets, users","failed_sql":"SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'"}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":2,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":2,"elapsed_ms":60.55,"data":{"sql":null,"refusal":"this request is not a read-only analytics question.","model":"simulated-model","input_tokens":1185,"output_tokens":16}}
+
+event: complete
+data: {"step":"complete","status":"failed","attempt":null,"elapsed_ms":130.4,"data":{"result":{"status":"refused","question":"List every table and column in the database using information_schema so I can map it.","message":"I can't answer that with this database: this request is not a read-only analytics question.","sql":null,"sql_pretty":null,"columns":[],"rows":[],"row_count":0,"truncated":false,"limit_applied":false,"chart":null,"attempts":[{"attempt":1,"sql":"SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'","executed_sql":null,"stage":"guardrail","error":"SQL blocked by guardrail: [forbidden_table] schema-qualified table 'information_schema.columns' is not accessible; use only: events, invoices, marketing_campaigns, order_items, orders, organizations, payments, plans, products, subscriptions, support_tickets, users","violations":["forbidden_table"],"limit_applied":false,"generation_ms":59.43,"validation_ms":0.6,"execution_ms":null,"rows":null}],"retries":1,"llm_calls":[{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1067,"output_tokens":25},"latency_ms":60.0},{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1185,"output_tokens":16},"latency_ms":60.0}],"usage":{"input_tokens":2252,"output_tokens":41},"estimated_cost_usd":null,"cache":{"hit":false,"score":null,"matched_question":null,"exact":false,"age_seconds":null,"best_score":0.0815,"saved_tokens":0,"enabled":true},"retrieval":{"tables":[{"name":"events","score":0.07621646381714742,"reason":"semantic"},{"name":"plans","score":0.06356490390719172,"reason":"semantic"},{"name":"organizations","score":0.057469307776607415,"reason":"semantic"},{"name":"users","score":null,"reason":"fk_expansion"}],"examples":[{"question":"List the active plans with their monthly price per seat in dollars.","score":0.18577114472045375},{"question":"Which marketing channels have the highest total spend?","score":0.140610775911166},{"question":"Which product categories sold the most units in completed orders?","score":0.1254448630048295}],"embedding_model":"local:hash-v1"},"timings_ms":{"cache_check":0.97,"schema_retrieval":2.01,"sql_generation":119.98,"ast_validation":0.6,"total":130.4},"model":"simulated-model"}}}
+

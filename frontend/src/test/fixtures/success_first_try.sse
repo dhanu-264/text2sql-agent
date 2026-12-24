@@ -1,0 +1,41 @@
+: stream-open
+
+event: cache_check
+data: {"step":"cache_check","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: cache_check
+data: {"step":"cache_check","status":"completed","attempt":null,"elapsed_ms":0.82,"data":{"hit":false,"enabled":true,"best_score":null,"closest_question":null}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"completed","attempt":null,"elapsed_ms":16.11,"data":{"tables":[{"name":"users","score":0.09670370479866397,"reason":"semantic"},{"name":"support_tickets","score":0.07456577569246503,"reason":"semantic"},{"name":"plans","score":0.05888924375176596,"reason":"semantic"},{"name":"organizations","score":null,"reason":"fk_expansion"},{"name":"marketing_campaigns","score":null,"reason":"fk_expansion"}],"examples":[{"question":"How many users signed up each month through each marketing channel?","score":0.5424166372319066,"difficulty":"medium"},{"question":"What is the month-over-month growth in paid invoice revenue?","score":0.483458309379723,"difficulty":"hard"},{"question":"How many customers cancelled each month, excluding upgrades?","score":0.41629075006136596,"difficulty":"hard"}],"embedding_model":"local:hash-v1","timings_ms":{"embed":0.18,"search":15.85,"total":16.02}}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":1,"elapsed_ms":60.56,"data":{"sql":"WITH m AS (\n    SELECT date_trunc('month', created_at)::date AS month, COUNT(*) AS signups\n    FROM users GROUP BY 1\n)\nSELECT month, signups,\n       ROUND(100.0 * (signups - LAG(signups) OVER (ORDER BY month))\n             / NULLIF(LAG(signups) OVER (ORDER BY month), 0), 1) AS mom_pct\nFROM m","refusal":null,"model":"simulated-model","input_tokens":1379,"output_tokens":75}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"completed","attempt":1,"elapsed_ms":13.8,"data":{"allowed":true,"sql":"WITH m AS (SELECT CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month, COUNT(*) AS signups FROM users GROUP BY 1) SELECT month, signups, ROUND(100.0 * (signups - LAG(signups) OVER (ORDER BY month)) / NULLIF(LAG(signups) OVER (ORDER BY month), 0), 1) AS mom_pct FROM m LIMIT 500","limit_applied":true,"tables":["users"]}}
+
+event: sql_execution
+data: {"step":"sql_execution","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: sql_execution
+data: {"step":"sql_execution","status":"completed","attempt":1,"elapsed_ms":10.57,"data":{"row_count":20,"truncated":false,"columns":[{"name":"month","type":"date"},{"name":"signups","type":"int8"},{"name":"mom_pct","type":"numeric"}]}}
+
+event: chart_spec
+data: {"step":"chart_spec","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: chart_spec
+data: {"step":"chart_spec","status":"completed","attempt":null,"elapsed_ms":61.03,"data":{"spec":{"chart_type":"line","title":"How many new users signed up each month, and what is the month-over-month percen","x_key":"month","y_keys":["signups","mom_pct"],"insight":"Demo insight: Highest signups: 1,028 at 2026-11-01. 20 rows.","source":"llm"}}}
+
+event: complete
+data: {"step":"complete","status":"completed","attempt":null,"elapsed_ms":232.56,"data":{"result":{"status":"success","question":"How many new users signed up each month, and what is the month-over-month percentage change, rounded to 1 decimal?","message":null,"sql":"WITH m AS (SELECT CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month, COUNT(*) AS signups FROM users GROUP BY 1) SELECT month, signups, ROUND(100.0 * (signups - LAG(signups) OVER (ORDER BY month)) / NULLIF(LAG(signups) OVER (ORDER BY month), 0), 1) AS mom_pct FROM m LIMIT 500","sql_pretty":"WITH m AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month,\n    COUNT(*) AS signups\n  FROM users\n  GROUP BY\n    1\n)\nSELECT\n  month,\n  signups,\n  ROUND(\n    100.0 * (\n      signups - LAG(signups) OVER (ORDER BY month)\n    ) / NULLIF(LAG(signups) OVER (ORDER BY month), 0),\n    1\n  ) AS mom_pct\nFROM m\nLIMIT 500","columns":[{"name":"month","type":"date"},{"name":"signups","type":"int8"},{"name":"mom_pct","type":"numeric"}],"rows":[{"month":"2025-04-01","signups":57,"mom_pct":null},{"month":"2025-05-01","signups":137,"mom_pct":140.4},{"month":"2025-06-01","signups":168,"mom_pct":22.6},{"month":"2025-07-01","signups":199,"mom_pct":18.5},{"month":"2025-08-01","signups":216,"mom_pct":8.5},{"month":"2025-09-01","signups":212,"mom_pct":-1.9},{"month":"2025-10-01","signups":169,"mom_pct":-20.3},{"month":"2025-11-01","signups":193,"mom_pct":14.2},{"month":"2025-12-01","signups":169,"mom_pct":-12.4},{"month":"2026-01-01","signups":162,"mom_pct":-4.1},{"month":"2026-02-01","signups":192,"mom_pct":18.5},{"month":"2026-03-01","signups":163,"mom_pct":-15.1},{"month":"2026-04-01","signups":211,"mom_pct":29.4},{"month":"2026-05-01","signups":225,"mom_pct":6.6},{"month":"2026-06-01","signups":211,"mom_pct":-6.2},{"month":"2026-07-01","signups":300,"mom_pct":42.2},{"month":"2026-08-01","signups":321,"mom_pct":7},{"month":"2026-09-01","signups":350,"mom_pct":9},{"month":"2026-10-01","signups":341,"mom_pct":-2.6},{"month":"2026-11-01","signups":1028,"mom_pct":201.5}],"row_count":20,"truncated":false,"limit_applied":true,"chart":{"chart_type":"line","title":"How many new users signed up each month, and what is the month-over-month percen","x_key":"month","y_keys":["signups","mom_pct"],"insight":"Demo insight: Highest signups: 1,028 at 2026-11-01. 20 rows.","source":"llm"},"attempts":[{"attempt":1,"sql":"WITH m AS (\n    SELECT date_trunc('month', created_at)::date AS month, COUNT(*) AS signups\n    FROM users GROUP BY 1\n)\nSELECT month, signups,\n       ROUND(100.0 * (signups - LAG(signups) OVER (ORDER BY month))\n             / NULLIF(LAG(signups) OVER (ORDER BY month), 0), 1) AS mom_pct\nFROM m","executed_sql":"WITH m AS (SELECT CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month, COUNT(*) AS signups FROM users GROUP BY 1) SELECT month, signups, ROUND(100.0 * (signups - LAG(signups) OVER (ORDER BY month)) / NULLIF(LAG(signups) OVER (ORDER BY month), 0), 1) AS mom_pct FROM m LIMIT 500","stage":"ok","error":null,"violations":[],"limit_applied":true,"generation_ms":60.56,"validation_ms":13.8,"execution_ms":10.57,"rows":20}],"retries":0,"llm_calls":[{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1379,"output_tokens":75},"latency_ms":60.0},{"purpose":"chart_spec","model":"simulated-model","usage":{"input_tokens":663,"output_tokens":60},"latency_ms":60.0}],"usage":{"input_tokens":2042,"output_tokens":135},"estimated_cost_usd":null,"cache":{"hit":false,"score":null,"matched_question":null,"exact":false,"age_seconds":null,"best_score":null,"saved_tokens":0,"enabled":true},"retrieval":{"tables":[{"name":"users","score":0.09670370479866397,"reason":"semantic"},{"name":"support_tickets","score":0.07456577569246503,"reason":"semantic"},{"name":"plans","score":0.05888924375176596,"reason":"semantic"},{"name":"organizations","score":null,"reason":"fk_expansion"},{"name":"marketing_campaigns","score":null,"reason":"fk_expansion"}],"examples":[{"question":"How many users signed up each month through each marketing channel?","score":0.5424166372319066},{"question":"What is the month-over-month growth in paid invoice revenue?","score":0.483458309379723},{"question":"How many customers cancelled each month, excluding upgrades?","score":0.41629075006136596}],"embedding_model":"local:hash-v1"},"timings_ms":{"cache_check":0.82,"schema_retrieval":16.35,"sql_generation":60.56,"ast_validation":13.8,"sql_execution":10.57,"chart_spec":61.03,"total":232.56},"model":"simulated-model"}}}
+

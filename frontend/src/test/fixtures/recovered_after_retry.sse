@@ -1,0 +1,62 @@
+: stream-open
+
+event: cache_check
+data: {"step":"cache_check","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: cache_check
+data: {"step":"cache_check","status":"completed","attempt":null,"elapsed_ms":1.4,"data":{"hit":false,"enabled":true,"best_score":0.3639,"closest_question":"How many new users signed up each month, and what is the month-over-month percentage change, rounded to 1 decimal?"}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"completed","attempt":null,"elapsed_ms":2.23,"data":{"tables":[{"name":"support_tickets","score":0.14450478553772383,"reason":"semantic"},{"name":"plans","score":0.0748312994837782,"reason":"semantic"},{"name":"users","score":0.059411696721518026,"reason":"semantic"},{"name":"organizations","score":null,"reason":"fk_expansion"},{"name":"marketing_campaigns","score":null,"reason":"fk_expansion"}],"examples":[{"question":"How many support tickets are currently open?","score":0.491233318521586,"difficulty":"easy"},{"question":"How many customers cancelled each month, excluding upgrades?","score":0.4345240812926421,"difficulty":"hard"},{"question":"How many invoices are there in each status?","score":0.43452405539299077,"difficulty":"easy"}],"embedding_model":"local:hash-v1","timings_ms":{"embed":0.13,"search":2.02,"total":2.16}}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":1,"elapsed_ms":60.63,"data":{"sql":"SELECT nonexistent_column FROM (\nSELECT date_trunc('month', created_at)::date AS month, COUNT(*) AS tickets\nFROM support_tickets\nGROUP BY 1\n) AS q","refusal":null,"model":"simulated-model","input_tokens":1239,"output_tokens":39}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"completed","attempt":1,"elapsed_ms":2.43,"data":{"allowed":true,"sql":"SELECT nonexistent_column FROM (SELECT CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month, COUNT(*) AS tickets FROM support_tickets GROUP BY 1) AS q LIMIT 500","limit_applied":true,"tables":["support_tickets"]}}
+
+event: sql_execution
+data: {"step":"sql_execution","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: sql_execution
+data: {"step":"sql_execution","status":"failed","attempt":1,"elapsed_ms":2.29,"data":{"error":"PostgreSQL error: column \"nonexistent_column\" does not exist","kind":"undefined_column","sqlstate":"42703"}}
+
+event: retry
+data: {"step":"retry","status":"completed","attempt":2,"elapsed_ms":null,"data":{"retry":1,"max_retries":3,"stage":"execution","error":"PostgreSQL error: column \"nonexistent_column\" does not exist","failed_sql":"SELECT nonexistent_column FROM (\nSELECT date_trunc('month', created_at)::date AS month, COUNT(*) AS tickets\nFROM support_tickets\nGROUP BY 1\n) AS q"}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":2,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":2,"elapsed_ms":59.6,"data":{"sql":"SELECT date_trunc('month', created_at)::date AS month, COUNT(*) AS tickets\nFROM support_tickets\nGROUP BY 1","refusal":null,"model":"simulated-model","input_tokens":1320,"output_tokens":29}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"started","attempt":2,"elapsed_ms":null,"data":{}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"completed","attempt":2,"elapsed_ms":1.8,"data":{"allowed":true,"sql":"SELECT CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month, COUNT(*) AS tickets FROM support_tickets GROUP BY 1 LIMIT 500","limit_applied":true,"tables":["support_tickets"]}}
+
+event: sql_execution
+data: {"step":"sql_execution","status":"started","attempt":2,"elapsed_ms":null,"data":{}}
+
+event: sql_execution
+data: {"step":"sql_execution","status":"completed","attempt":2,"elapsed_ms":6.8,"data":{"row_count":12,"truncated":false,"columns":[{"name":"month","type":"date"},{"name":"tickets","type":"int8"}]}}
+
+event: chart_spec
+data: {"step":"chart_spec","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: chart_spec
+data: {"step":"chart_spec","status":"completed","attempt":null,"elapsed_ms":60.73,"data":{"spec":{"chart_type":"line","title":"How many support tickets were created in each month","x_key":"month","y_keys":["tickets"],"insight":"Demo insight: Highest tickets: 1,630 at 2026-11-01. 12 rows.","source":"llm"}}}
+
+event: complete
+data: {"step":"complete","status":"completed","attempt":null,"elapsed_ms":209.56,"data":{"result":{"status":"success","question":"How many support tickets were created in each month?","message":null,"sql":"SELECT CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month, COUNT(*) AS tickets FROM support_tickets GROUP BY 1 LIMIT 500","sql_pretty":"SELECT\n  CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month,\n  COUNT(*) AS tickets\nFROM support_tickets\nGROUP BY\n  1\nLIMIT 500","columns":[{"name":"month","type":"date"},{"name":"tickets","type":"int8"}],"rows":[{"month":"2026-01-01","tickets":130},{"month":"2026-03-01","tickets":149},{"month":"2026-02-01","tickets":140},{"month":"2026-10-01","tickets":560},{"month":"2026-08-01","tickets":279},{"month":"2026-06-01","tickets":181},{"month":"2026-09-01","tickets":303},{"month":"2026-04-01","tickets":148},{"month":"2026-05-01","tickets":128},{"month":"2025-12-01","tickets":314},{"month":"2026-11-01","tickets":1630},{"month":"2026-07-01","tickets":238}],"row_count":12,"truncated":false,"limit_applied":true,"chart":{"chart_type":"line","title":"How many support tickets were created in each month","x_key":"month","y_keys":["tickets"],"insight":"Demo insight: Highest tickets: 1,630 at 2026-11-01. 12 rows.","source":"llm"},"attempts":[{"attempt":1,"sql":"SELECT nonexistent_column FROM (\nSELECT date_trunc('month', created_at)::date AS month, COUNT(*) AS tickets\nFROM support_tickets\nGROUP BY 1\n) AS q","executed_sql":"SELECT nonexistent_column FROM (SELECT CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month, COUNT(*) AS tickets FROM support_tickets GROUP BY 1) AS q LIMIT 500","stage":"execution","error":"PostgreSQL error: column \"nonexistent_column\" does not exist","violations":[],"limit_applied":true,"generation_ms":60.63,"validation_ms":2.43,"execution_ms":2.29,"rows":null},{"attempt":2,"sql":"SELECT date_trunc('month', created_at)::date AS month, COUNT(*) AS tickets\nFROM support_tickets\nGROUP BY 1","executed_sql":"SELECT CAST(DATE_TRUNC('MONTH', created_at) AS DATE) AS month, COUNT(*) AS tickets FROM support_tickets GROUP BY 1 LIMIT 500","stage":"ok","error":null,"violations":[],"limit_applied":true,"generation_ms":59.6,"validation_ms":1.8,"execution_ms":6.8,"rows":12}],"retries":1,"llm_calls":[{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1239,"output_tokens":39},"latency_ms":60.0},{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1320,"output_tokens":29},"latency_ms":60.0},{"purpose":"chart_spec","model":"simulated-model","usage":{"input_tokens":448,"output_tokens":50},"latency_ms":60.0}],"usage":{"input_tokens":3007,"output_tokens":118},"estimated_cost_usd":null,"cache":{"hit":false,"score":null,"matched_question":null,"exact":false,"age_seconds":null,"best_score":0.3639,"saved_tokens":0,"enabled":true},"retrieval":{"tables":[{"name":"support_tickets","score":0.14450478553772383,"reason":"semantic"},{"name":"plans","score":0.0748312994837782,"reason":"semantic"},{"name":"users","score":0.059411696721518026,"reason":"semantic"},{"name":"organizations","score":null,"reason":"fk_expansion"},{"name":"marketing_campaigns","score":null,"reason":"fk_expansion"}],"examples":[{"question":"How many support tickets are currently open?","score":0.491233318521586},{"question":"How many customers cancelled each month, excluding upgrades?","score":0.4345240812926421},{"question":"How many invoices are there in each status?","score":0.43452405539299077}],"embedding_model":"local:hash-v1"},"timings_ms":{"cache_check":1.4,"schema_retrieval":2.27,"sql_generation":120.23,"ast_validation":4.23,"sql_execution":9.09,"chart_spec":60.73,"total":209.56},"model":"simulated-model"}}}
+

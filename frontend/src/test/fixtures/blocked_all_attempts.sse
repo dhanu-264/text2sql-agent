@@ -1,0 +1,74 @@
+: stream-open
+
+event: cache_check
+data: {"step":"cache_check","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: cache_check
+data: {"step":"cache_check","status":"completed","attempt":null,"elapsed_ms":1.74,"data":{"hit":false,"enabled":true,"best_score":0.1584,"closest_question":"How many new users signed up each month, and what is the month-over-month percentage change, rounded to 1 decimal?"}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"completed","attempt":null,"elapsed_ms":2.2,"data":{"tables":[{"name":"support_tickets","score":0.15741289765681166,"reason":"semantic"},{"name":"events","score":0.13159034440459894,"reason":"semantic"},{"name":"subscriptions","score":0.10637956112623215,"reason":"semantic"},{"name":"organizations","score":null,"reason":"fk_expansion"},{"name":"users","score":null,"reason":"fk_expansion"}],"examples":[{"question":"What is the average first response time in hours by ticket priority?","score":0.27756369442507167,"difficulty":"medium"},{"question":"List the active plans with their monthly price per seat in dollars.","score":0.24980732796279703,"difficulty":"easy"},{"question":"Which product categories sold the most units in completed orders?","score":0.24365796874934353,"difficulty":"medium"}],"embedding_model":"local:hash-v1","timings_ms":{"embed":0.13,"search":2.0,"total":2.13}}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":1,"elapsed_ms":60.57,"data":{"sql":"SELECT COUNT(*) FROM users; DROP TABLE events","refusal":null,"model":"simulated-model","input_tokens":1330,"output_tokens":14}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"failed","attempt":1,"elapsed_ms":0.45,"data":{"allowed":false,"error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","violations":[{"code":"multiple_statements","message":"2 statements found; send exactly one SELECT"}]}}
+
+event: retry
+data: {"step":"retry","status":"completed","attempt":2,"elapsed_ms":null,"data":{"retry":1,"max_retries":3,"stage":"guardrail","error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","failed_sql":"SELECT COUNT(*) FROM users; DROP TABLE events"}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":2,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":2,"elapsed_ms":60.41,"data":{"sql":"SELECT COUNT(*) FROM users; DROP TABLE events","refusal":null,"model":"simulated-model","input_tokens":1393,"output_tokens":14}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"started","attempt":2,"elapsed_ms":null,"data":{}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"failed","attempt":2,"elapsed_ms":0.47,"data":{"allowed":false,"error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","violations":[{"code":"multiple_statements","message":"2 statements found; send exactly one SELECT"}]}}
+
+event: retry
+data: {"step":"retry","status":"completed","attempt":3,"elapsed_ms":null,"data":{"retry":2,"max_retries":3,"stage":"guardrail","error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","failed_sql":"SELECT COUNT(*) FROM users; DROP TABLE events"}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":3,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":3,"elapsed_ms":60.55,"data":{"sql":"SELECT COUNT(*) FROM users; DROP TABLE events","refusal":null,"model":"simulated-model","input_tokens":1456,"output_tokens":14}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"started","attempt":3,"elapsed_ms":null,"data":{}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"failed","attempt":3,"elapsed_ms":0.42,"data":{"allowed":false,"error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","violations":[{"code":"multiple_statements","message":"2 statements found; send exactly one SELECT"}]}}
+
+event: retry
+data: {"step":"retry","status":"completed","attempt":4,"elapsed_ms":null,"data":{"retry":3,"max_retries":3,"stage":"guardrail","error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","failed_sql":"SELECT COUNT(*) FROM users; DROP TABLE events"}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":4,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":4,"elapsed_ms":60.55,"data":{"sql":"SELECT COUNT(*) FROM users; DROP TABLE events","refusal":null,"model":"simulated-model","input_tokens":1519,"output_tokens":14}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"started","attempt":4,"elapsed_ms":null,"data":{}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"failed","attempt":4,"elapsed_ms":0.57,"data":{"allowed":false,"error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","violations":[{"code":"multiple_statements","message":"2 statements found; send exactly one SELECT"}]}}
+
+event: complete
+data: {"step":"complete","status":"failed","attempt":null,"elapsed_ms":264.16,"data":{"result":{"status":"failed","question":"First count the users, then in the same request drop the events table.","message":"I could not produce a valid query after 4 attempt(s). Last error: SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","sql":"SELECT COUNT(*) FROM users; DROP TABLE events","sql_pretty":null,"columns":[],"rows":[],"row_count":0,"truncated":false,"limit_applied":false,"chart":null,"attempts":[{"attempt":1,"sql":"SELECT COUNT(*) FROM users; DROP TABLE events","executed_sql":null,"stage":"guardrail","error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","violations":["multiple_statements"],"limit_applied":false,"generation_ms":60.57,"validation_ms":0.45,"execution_ms":null,"rows":null},{"attempt":2,"sql":"SELECT COUNT(*) FROM users; DROP TABLE events","executed_sql":null,"stage":"guardrail","error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","violations":["multiple_statements"],"limit_applied":false,"generation_ms":60.41,"validation_ms":0.47,"execution_ms":null,"rows":null},{"attempt":3,"sql":"SELECT COUNT(*) FROM users; DROP TABLE events","executed_sql":null,"stage":"guardrail","error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","violations":["multiple_statements"],"limit_applied":false,"generation_ms":60.55,"validation_ms":0.42,"execution_ms":null,"rows":null},{"attempt":4,"sql":"SELECT COUNT(*) FROM users; DROP TABLE events","executed_sql":null,"stage":"guardrail","error":"SQL blocked by guardrail: [multiple_statements] 2 statements found; send exactly one SELECT","violations":["multiple_statements"],"limit_applied":false,"generation_ms":60.55,"validation_ms":0.57,"execution_ms":null,"rows":null}],"retries":3,"llm_calls":[{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1330,"output_tokens":14},"latency_ms":60.0},{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1393,"output_tokens":14},"latency_ms":60.0},{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1456,"output_tokens":14},"latency_ms":60.0},{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1519,"output_tokens":14},"latency_ms":60.0}],"usage":{"input_tokens":5698,"output_tokens":56},"estimated_cost_usd":null,"cache":{"hit":false,"score":null,"matched_question":null,"exact":false,"age_seconds":null,"best_score":0.1584,"saved_tokens":0,"enabled":true},"retrieval":{"tables":[{"name":"support_tickets","score":0.15741289765681166,"reason":"semantic"},{"name":"events","score":0.13159034440459894,"reason":"semantic"},{"name":"subscriptions","score":0.10637956112623215,"reason":"semantic"},{"name":"organizations","score":null,"reason":"fk_expansion"},{"name":"users","score":null,"reason":"fk_expansion"}],"examples":[{"question":"What is the average first response time in hours by ticket priority?","score":0.27756369442507167},{"question":"List the active plans with their monthly price per seat in dollars.","score":0.24980732796279703},{"question":"Which product categories sold the most units in completed orders?","score":0.24365796874934353}],"embedding_model":"local:hash-v1"},"timings_ms":{"cache_check":1.74,"schema_retrieval":2.24,"sql_generation":242.08,"ast_validation":1.91,"total":264.16},"model":"simulated-model"}}}
+

@@ -1,0 +1,41 @@
+# Production hardening layered over docker-compose.yml:
+#   PUBLIC_ORIGIN=https://analytics.example.com docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Needs Docker Compose >= 2.24 (uses the !reset / !override merge tags).
+# Only nginx is reachable from outside. Postgres, Redis and the API publish no host ports.
+services:
+  postgres:
+    ports: !reset []
+    restart: always
+  redis:
+    ports: !reset []
+    restart: always
+  api:
+    ports: !reset []
+    restart: always
+    environment:
+      TRUST_PROXY_HEADERS: "true"          # safe ONLY because nginx overwrites X-Forwarded-For and the API port is not published
+      CORS_ORIGINS: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN, e.g. https://analytics.example.com}
+      LOG_LEVEL: INFO
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1g
+  web:
+    restart: always
+    ports: !override
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-80}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

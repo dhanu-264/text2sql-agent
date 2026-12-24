@@ -1,0 +1,41 @@
+: stream-open
+
+event: cache_check
+data: {"step":"cache_check","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: cache_check
+data: {"step":"cache_check","status":"completed","attempt":null,"elapsed_ms":1.01,"data":{"hit":false,"enabled":true,"best_score":0.2551,"closest_question":"How many support tickets were created in each month?"}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"completed","attempt":null,"elapsed_ms":1.87,"data":{"tables":[{"name":"events","score":0.11550935588916489,"reason":"semantic"},{"name":"orders","score":0.09953065802796501,"reason":"semantic"},{"name":"organizations","score":0.09737580065818441,"reason":"semantic"},{"name":"users","score":null,"reason":"fk_expansion"},{"name":"marketing_campaigns","score":null,"reason":"fk_expansion"}],"examples":[{"question":"How many organizations are there in each country?","score":0.4377851020629784,"difficulty":"easy"},{"question":"How many users have never logged in?","score":0.4018898130026449,"difficulty":"easy"},{"question":"How many active subscriptions does each plan have?","score":0.35439745647900067,"difficulty":"medium"}],"embedding_model":"local:hash-v1","timings_ms":{"embed":0.28,"search":1.52,"total":1.8}}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":1,"elapsed_ms":59.59,"data":{"sql":"SELECT o.country, COUNT(DISTINCT e.user_id) AS users\nFROM events e\nJOIN users u ON u.id = e.user_id\nJOIN organizations o ON o.id = u.organization_id\nWHERE e.event_type = 'integration_connected'\nGROUP BY o.country","refusal":null,"model":"simulated-model","input_tokens":1190,"output_tokens":55}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: ast_validation
+data: {"step":"ast_validation","status":"completed","attempt":1,"elapsed_ms":2.45,"data":{"allowed":true,"sql":"SELECT o.country, COUNT(DISTINCT e.user_id) AS users FROM events AS e JOIN users AS u ON u.id = e.user_id JOIN organizations AS o ON o.id = u.organization_id WHERE e.event_type = 'integration_connected' GROUP BY o.country LIMIT 500","limit_applied":true,"tables":["events","organizations","users"]}}
+
+event: sql_execution
+data: {"step":"sql_execution","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: sql_execution
+data: {"step":"sql_execution","status":"completed","attempt":1,"elapsed_ms":26.24,"data":{"row_count":9,"truncated":false,"columns":[{"name":"country","type":"bpchar"},{"name":"users","type":"int8"}]}}
+
+event: chart_spec
+data: {"step":"chart_spec","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: chart_spec
+data: {"step":"chart_spec","status":"completed","attempt":null,"elapsed_ms":60.65,"data":{"spec":{"chart_type":"bar","title":"How many distinct users have connected an integration, for each organization cou","x_key":"country","y_keys":["users"],"insight":"Demo insight: Highest users: 505 at US. 9 rows.","source":"llm"}}}
+
+event: complete
+data: {"step":"complete","status":"completed","attempt":null,"elapsed_ms":159.7,"data":{"result":{"status":"success","question":"How many distinct users have connected an integration, for each organization country?","message":null,"sql":"SELECT o.country, COUNT(DISTINCT e.user_id) AS users FROM events AS e JOIN users AS u ON u.id = e.user_id JOIN organizations AS o ON o.id = u.organization_id WHERE e.event_type = 'integration_connected' GROUP BY o.country LIMIT 500","sql_pretty":"SELECT\n  o.country,\n  COUNT(DISTINCT e.user_id) AS users\nFROM events AS e\nJOIN users AS u\n  ON u.id = e.user_id\nJOIN organizations AS o\n  ON o.id = u.organization_id\nWHERE\n  e.event_type = 'integration_connected'\nGROUP BY\n  o.country\nLIMIT 500","columns":[{"name":"country","type":"bpchar"},{"name":"users","type":"int8"}],"rows":[{"country":"AU","users":82},{"country":"BR","users":63},{"country":"CA","users":85},{"country":"DE","users":88},{"country":"FR","users":54},{"country":"GB","users":105},{"country":"IN","users":172},{"country":"SG","users":64},{"country":"US","users":505}],"row_count":9,"truncated":false,"limit_applied":true,"chart":{"chart_type":"bar","title":"How many distinct users have connected an integration, for each organization cou","x_key":"country","y_keys":["users"],"insight":"Demo insight: Highest users: 505 at US. 9 rows.","source":"llm"},"attempts":[{"attempt":1,"sql":"SELECT o.country, COUNT(DISTINCT e.user_id) AS users\nFROM events e\nJOIN users u ON u.id = e.user_id\nJOIN organizations o ON o.id = u.organization_id\nWHERE e.event_type = 'integration_connected'\nGROUP BY o.country","executed_sql":"SELECT o.country, COUNT(DISTINCT e.user_id) AS users FROM events AS e JOIN users AS u ON u.id = e.user_id JOIN organizations AS o ON o.id = u.organization_id WHERE e.event_type = 'integration_connected' GROUP BY o.country LIMIT 500","stage":"ok","error":null,"violations":[],"limit_applied":true,"generation_ms":59.59,"validation_ms":2.45,"execution_ms":26.24,"rows":9}],"retries":0,"llm_calls":[{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1190,"output_tokens":55},"latency_ms":60.0},{"purpose":"chart_spec","model":"simulated-model","usage":{"input_tokens":408,"output_tokens":54},"latency_ms":60.0}],"usage":{"input_tokens":1598,"output_tokens":109},"estimated_cost_usd":null,"cache":{"hit":false,"score":null,"matched_question":null,"exact":false,"age_seconds":null,"best_score":0.2551,"saved_tokens":0,"enabled":true},"retrieval":{"tables":[{"name":"events","score":0.11550935588916489,"reason":"semantic"},{"name":"orders","score":0.09953065802796501,"reason":"semantic"},{"name":"organizations","score":0.09737580065818441,"reason":"semantic"},{"name":"users","score":null,"reason":"fk_expansion"},{"name":"marketing_campaigns","score":null,"reason":"fk_expansion"}],"examples":[{"question":"How many organizations are there in each country?","score":0.4377851020629784},{"question":"How many users have never logged in?","score":0.4018898130026449},{"question":"How many active subscriptions does each plan have?","score":0.35439745647900067}],"embedding_model":"local:hash-v1"},"timings_ms":{"cache_check":1.01,"schema_retrieval":1.91,"sql_generation":59.59,"ast_validation":2.45,"sql_execution":26.24,"chart_spec":60.65,"total":159.7},"model":"simulated-model"}}}
+

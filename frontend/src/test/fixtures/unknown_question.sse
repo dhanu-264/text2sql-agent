@@ -1,0 +1,23 @@
+: stream-open
+
+event: cache_check
+data: {"step":"cache_check","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: cache_check
+data: {"step":"cache_check","status":"completed","attempt":null,"elapsed_ms":0.92,"data":{"hit":false,"enabled":true,"best_score":0.196,"closest_question":"How many new users signed up each month, and what is the month-over-month percentage change, rounded to 1 decimal?"}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"started","attempt":null,"elapsed_ms":null,"data":{}}
+
+event: schema_retrieval
+data: {"step":"schema_retrieval","status":"completed","attempt":null,"elapsed_ms":2.13,"data":{"tables":[{"name":"users","score":0.10184863678796807,"reason":"semantic"},{"name":"subscriptions","score":0.09897591608475709,"reason":"semantic"},{"name":"invoices","score":0.09650492158620161,"reason":"semantic"},{"name":"organizations","score":null,"reason":"fk_expansion"},{"name":"marketing_campaigns","score":null,"reason":"fk_expansion"}],"examples":[{"question":"What is the monthly revenue from paid invoices, before tax?","score":0.4738035312002218,"difficulty":"medium"},{"question":"What is the cumulative revenue from completed orders by month?","score":0.3876574617113877,"difficulty":"hard"},{"question":"What is the month-over-month growth in paid invoice revenue?","score":0.3446278181450313,"difficulty":"hard"}],"embedding_model":"local:hash-v1","timings_ms":{"embed":0.12,"search":1.94,"total":2.07}}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"started","attempt":1,"elapsed_ms":null,"data":{}}
+
+event: sql_generation
+data: {"step":"sql_generation","status":"completed","attempt":1,"elapsed_ms":60.71,"data":{"sql":null,"refusal":"unknown question","model":"simulated-model","input_tokens":1404,"output_tokens":7}}
+
+event: complete
+data: {"step":"complete","status":"failed","attempt":null,"elapsed_ms":67.8,"data":{"result":{"status":"refused","question":"What is the airspeed velocity of an unladen swallow?","message":"I can't answer that with this database: unknown question","sql":null,"sql_pretty":null,"columns":[],"rows":[],"row_count":0,"truncated":false,"limit_applied":false,"chart":null,"attempts":[],"retries":0,"llm_calls":[{"purpose":"sql_generation","model":"simulated-model","usage":{"input_tokens":1404,"output_tokens":7},"latency_ms":60.0}],"usage":{"input_tokens":1404,"output_tokens":7},"estimated_cost_usd":null,"cache":{"hit":false,"score":null,"matched_question":null,"exact":false,"age_seconds":null,"best_score":0.196,"saved_tokens":0,"enabled":true},"retrieval":{"tables":[{"name":"users","score":0.10184863678796807,"reason":"semantic"},{"name":"subscriptions","score":0.09897591608475709,"reason":"semantic"},{"name":"invoices","score":0.09650492158620161,"reason":"semantic"},{"name":"organizations","score":null,"reason":"fk_expansion"},{"name":"marketing_campaigns","score":null,"reason":"fk_expansion"}],"examples":[{"question":"What is the monthly revenue from paid invoices, before tax?","score":0.4738035312002218},{"question":"What is the cumulative revenue from completed orders by month?","score":0.3876574617113877},{"question":"What is the month-over-month growth in paid invoice revenue?","score":0.3446278181450313}],"embedding_model":"local:hash-v1"},"timings_ms":{"cache_check":0.92,"schema_retrieval":2.16,"sql_generation":60.71,"total":67.8},"model":"simulated-model"}}}
+

@@ -1,0 +1,1 @@
+{"status":"ok","postgres":true,"redis":true,"llm_provider":"simulated","llm_model":"simulated-model","embedding_model":"local","cache_enabled":true,"cache_entries":3}
